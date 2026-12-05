@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Подтверждение удаления — Планер{% endblock %}
+{% block content %}
+<div class="form-wrap"><p class="eyebrow">ПОДТВЕРЖДЕНИЕ</p><h1>Удалить {{ kind }}?</h1><div class="detail-card"><h2>{{ item_name }}</h2><p>{{ warning }}</p><form method="post" action="{{ request.url.path }}"><div class="form-actions"><button class="button danger" type="submit">Удалить</button><a class="button" href="{{ cancel_url }}">Отмена</a></div></form></div></div>
+{% endblock %}

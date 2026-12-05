@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Изменить проект' if editing else 'Новый проект' }} — Планер{% endblock %}
+{% block content %}
+<div class="form-wrap"><p class="eyebrow">ПРОЕКТЫ</p><h1>{{ 'Изменить проект' if editing else 'Новый проект' }}</h1><p class="subtitle">Объедините связанные задачи вокруг одной цели.</p>
+{% include 'errors.html' %}
+<form class="editor" method="post" action="{{ '/projects/' ~ project_id ~ '/edit' if editing else '/projects/new' }}">
+  <label for="name">Название <span class="required">*</span></label><input id="name" name="name" value="{{ values.get('name', '') }}" required maxlength="100" placeholder="Например, подготовка к экзаменам">
+  <label for="description">Описание</label><textarea id="description" name="description" rows="5" maxlength="2000" placeholder="Что вы хотите сделать в этом проекте?">{{ values.get('description', '') }}</textarea>
+  <div class="form-actions"><button class="button primary" type="submit">{{ 'Сохранить изменения' if editing else 'Создать проект' }}</button><a class="button" href="{{ '/projects/' ~ project_id if editing else '/' }}">Отмена</a></div>
+</form></div>
+{% endblock %}

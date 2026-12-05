@@ -12,7 +12,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
-from app import api
+from app import api, web
 from app.db import initialize
 
 APP_DIR = Path(__file__).resolve().parent
@@ -38,8 +38,6 @@ def create_app(database_path=None, seed=True):
                       name="static")
     application.include_router(api.router)
 
-    # Imported here to keep the factory usable during staged development.
-    from app import web
     application.include_router(web.router)
 
     @application.exception_handler(HTTPException)

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}{{ task.title }} — Планер{% endblock %}
+{% block content %}
+<div class="detail-wrap"><a class="breadcrumb" href="/projects/{{ task.project_id }}">{{ task.project_name }}</a>
+<div class="page-heading"><h1>{{ task.title }}</h1><a class="button primary" href="/tasks/{{ task.id }}/edit">Изменить</a></div>
+<div class="detail-card"><div class="detail-meta"><span class="status-badge {{ task.status }}">{{ statuses[task.status] }}</span><span class="priority {{ task.priority }}">{{ priorities[task.priority] }} приоритет</span><span class="muted">Срок: {{ task.due_date or 'не задан' }}</span></div>
+<p class="description">{{ task.description or 'Описание пока не добавлено.' }}</p>
+<form class="inline-form" method="post" action="/tasks/{{ task.id }}/status"><label for="status">Изменить статус</label><select id="status" name="status">{% for key, label in statuses.items() %}<option value="{{ key }}" {% if task.status == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="button" type="submit">Сохранить</button></form>
+</div><div class="detail-footer"><a href="/projects/{{ task.project_id }}">К задачам проекта</a><a class="danger-link" href="/tasks/{{ task.id }}/delete">Удалить задачу</a></div></div>
+{% endblock %}

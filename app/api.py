@@ -50,7 +50,7 @@ def remove_project(project_id: int, db: Database):
 @router.get("/tasks", response_model=list[TaskOutput], tags=["Tasks"])
 def tasks(db: Database, project_id: int | None = Query(None, gt=0),
           status: Status | None = None, q: str = Query("", max_length=200)):
-    """Filter by project/status and search title/description, including Russian."""
+    """Filter by project/status; search title/description in any language."""
     return repo.list_tasks(db, project_id, status, q)
 
 

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">ОБЗОР РАБОТЫ</p><h1>{{ active_project.name if active_project else 'Все задачи' }}</h1>
+    <p class="subtitle">{{ active_project.description if active_project and active_project.description else 'Планируйте, выбирайте главное и отмечайте прогресс.' }}</p></div>
+  <a class="button primary" href="/tasks/new{% if active_project %}?project_id={{ active_project.id }}{% endif %}">+ Новая задача</a>
+</div>
+{% if active_project %}<div class="project-actions"><a href="/projects/{{ active_project.id }}/edit">Изменить проект</a><a class="danger-link" href="/projects/{{ active_project.id }}/delete">Удалить проект</a></div>{% endif %}
+<section class="summary" aria-label="Статистика выбранных задач">
+  <div><span class="muted">Всего задач</span><strong>{{ tasks|length }}</strong></div>
+  <div><span class="muted">Завершено</span><strong>{{ done }}</strong></div>
+  <div><span class="muted">Просрочено</span><strong class="{% if overdue %}danger-text{% endif %}">{{ overdue }}</strong></div>
+</section>
+<form class="filters" method="get" action="{{ '/projects/' ~ active_project.id if active_project else '/' }}">
+  <div class="search-field"><label class="sr-only" for="search">Поиск задач</label><input id="search" type="search" name="q" placeholder="Поиск по названию или описанию" value="{{ query }}" maxlength="200"></div>
+  <label class="sr-only" for="filter-status">Статус</label>
+  <select id="filter-status" name="status"><option value="">Все статусы</option>{% for key, label in statuses.items() %}<option value="{{ key }}" {% if selected_status == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <button class="button" type="submit">Найти</button>
+  {% if query or selected_status %}<a class="reset" href="{{ '/projects/' ~ active_project.id if active_project else '/' }}">Сбросить</a>{% endif %}
+</form>
+{% if not projects %}
+<div class="empty-state"><h2>Начните с первого проекта</h2><p>Создайте проект, затем добавьте в него задачи.</p><a class="button primary" href="/projects/new">Создать проект</a></div>
+{% else %}
+<section class="board" aria-label="Задачи по статусам">
+{% for state, label in statuses.items() %}
+  {% set column = tasks|selectattr('status', 'equalto', state)|list %}
+  <section class="column {{ state }}"><h2><span class="status-dot" aria-hidden="true"></span>{{ label }}<span class="count">{{ column|length }}</span></h2>
+  {% for task in column %}
+    <article class="task-card">
+      <div class="card-meta"><span class="project-label">{{ task.project_name }}</span><span class="priority {{ task.priority }}">{{ priorities[task.priority] }}</span></div>
+      <h3><a href="/tasks/{{ task.id }}">{{ task.title }}</a></h3>
+      {% if task.description %}<p class="card-description">{{ task.description }}</p>{% endif %}
+      <div class="card-bottom"><span class="due {% if task.due_date and task.due_date < today and state != 'done' %}overdue{% endif %}">{% if task.due_date %}До {{ task.due_date[8:10] }}.{{ task.due_date[5:7] }}.{{ task.due_date[0:4] }}{% else %}Без срока{% endif %}</span>
+        <a class="edit-link" href="/tasks/{{ task.id }}/edit" aria-label="Изменить: {{ task.title }}">Изменить</a></div>
+      <form class="status-form" method="post" action="/tasks/{{ task.id }}/status"><input type="hidden" name="status" value="{{ 'in_progress' if state == 'todo' else ('done' if state == 'in_progress' else 'todo') }}"><button type="submit">{{ 'Начать работу' if state == 'todo' else ('Завершить' if state == 'in_progress' else 'Вернуть в работу позже') }}</button></form>
+    </article>
+  {% else %}<div class="column-empty">Здесь пока нет задач</div>{% endfor %}
+  </section>
+{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

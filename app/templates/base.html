@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#182923">
+  <title>{% block title %}Планер — проекты и задачи{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', path='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#content">Перейти к содержимому</a>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">П</span>Планер</a>
+    <span class="topbar-note">Место для ваших планов</span>
+    <a class="api-link" href="/docs">Документация API</a>
+  </header>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Проекты">
+      <p class="eyebrow">РАБОЧЕЕ ПРОСТРАНСТВО</p>
+      <a class="nav-item {% if request.url.path == '/' %}active{% endif %}" href="/">
+        <span>Все задачи</span><span class="count">{{ projects|sum(attribute='task_count') }}</span>
+      </a>
+      <div class="sidebar-heading"><h2>Проекты</h2><a href="/projects/new" aria-label="Создать проект">+</a></div>
+      <nav>
+        {% for project in projects %}
+        <a class="nav-item {% if active_project and active_project.id == project.id %}active{% endif %}" href="/projects/{{ project.id }}">
+          <span class="project-name">{{ project.name }}</span><span class="count">{{ project.task_count }}</span>
+        </a>
+        {% else %}<p class="muted small">Добавьте первый проект.</p>{% endfor %}
+      </nav>
+      <a class="new-project" href="/projects/new">+ Новый проект</a>
+      <div class="sidebar-bottom"><strong>От идеи к результату</strong><p>Разделите большую цель на небольшие задачи.</p></div>
+    </aside>
+    <main id="content">{% block content %}{% endblock %}</main>
+  </div>
+  <footer class="footer">Учебное пространство · Общие данные для всех посетителей</footer>
+</body>
+</html>

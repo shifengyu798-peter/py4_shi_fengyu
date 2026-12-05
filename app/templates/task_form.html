@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Изменить задачу' if editing else 'Новая задача' }} — Планер{% endblock %}
+{% block content %}
+<div class="form-wrap"><p class="eyebrow">ЗАДАЧИ</p><h1>{{ 'Изменить задачу' if editing else 'Новая задача' }}</h1><p class="subtitle">Опишите следующий шаг и выберите, когда к нему вернуться.</p>
+{% include 'errors.html' %}
+{% if not projects %}<div class="empty-state"><h2>Сначала нужен проект</h2><p>Каждая задача принадлежит одному проекту.</p><a class="button primary" href="/projects/new">Создать проект</a></div>
+{% else %}
+<form class="editor" method="post" action="{{ '/tasks/' ~ task_id ~ '/edit' if editing else '/tasks/new' }}">
+  <label for="title">Название <span class="required">*</span></label><input id="title" name="title" value="{{ values.get('title', '') }}" required maxlength="150" placeholder="Что нужно сделать?">
+  <label for="description">Описание</label><textarea id="description" name="description" rows="4" maxlength="5000" placeholder="Добавьте детали задачи">{{ values.get('description', '') }}</textarea>
+  <div class="form-grid"><div><label for="project_id">Проект <span class="required">*</span></label><select id="project_id" name="project_id" required>{% for project in projects %}<option value="{{ project.id }}" {% if values.get('project_id')|string == project.id|string %}selected{% endif %}>{{ project.name }}</option>{% endfor %}</select></div>
+  <div><label for="status">Статус</label><select id="status" name="status">{% for key, label in statuses.items() %}<option value="{{ key }}" {% if values.get('status') == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div><label for="priority">Приоритет</label><select id="priority" name="priority">{% for key, label in priorities.items() %}<option value="{{ key }}" {% if values.get('priority') == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div><label for="due_date">Срок</label><input id="due_date" type="date" name="due_date" value="{{ values.get('due_date') or '' }}"></div></div>
+  <div class="form-actions"><button class="button primary" type="submit">{{ 'Сохранить изменения' if editing else 'Создать задачу' }}</button><a class="button" href="{{ '/tasks/' ~ task_id if editing else '/' }}">Отмена</a></div>
+</form>{% endif %}</div>
+{% endblock %}
