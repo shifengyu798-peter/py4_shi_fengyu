@@ -188,7 +188,8 @@ def task_detail(request: Request, task_id: int, db: Database):
 @router.get("/tasks/{task_id}/edit")
 def edit_task(request: Request, task_id: int, db: Database):
     return render(request, "task_form.html", {
-        "projects": repo.list_projects(db), "values": repo.get_task(db, task_id),
+        "projects": repo.list_projects(db),
+        "values": repo.get_task(db, task_id),
         "editing": True, "task_id": task_id,
     })
 
